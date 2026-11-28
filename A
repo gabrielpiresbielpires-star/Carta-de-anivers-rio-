@@ -73,8 +73,8 @@
 <script>
   /* ====== EDITE AQUI ====== */
   const NOME  = "Maria";
-  const MENSAGEM = "Que este novo ano traga muita saúde, risadas e todas as coisas boas que você merece. Obrigado por fazer parte da minha vida!";
-  const ASSINATURA = "Com carinho, João";
+  const MENSAGEM = "Feliz aniversáriooooooooo!!, Que nosso senhor Jesus Cristo juntamente por meio da intercessão de Nossa Senhora abençoem sua vida! Que você viva por muitos longos anos, eu te amo muito, muitissímo mesmo! saiba que voçe é uma pessoa incrivel, e especial pra mim, obrigado por fazer os dias de todos ao seu redor melhores, sinto muito orgulho de você! Continue sendo essa mulher maravilhosa e virtuosa. ";
+  const ASSINATURA = "Com carinho, Pires!";
   /* ======================== */
 
   document.getElementById('coverTitle').textContent = `Feliz aniversário, ${NOME}!`;
