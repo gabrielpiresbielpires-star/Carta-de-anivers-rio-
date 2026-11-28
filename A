@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feliz aniversário!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#2d1e3e; --paper:#fff8f0; --ink:#2d1e3e;
+    --pink:#ff5d8f; --yellow:#ffd23f; --teal:#1b998b;
+  }
+  *{box-sizing:border-box;margin:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Nunito',system-ui,sans-serif;
+    display:grid; place-items:center; padding:16px; overflow-x:hidden;
+  }
+  canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
+  .scene{perspective:1200px;width:min(92vw,380px)}
+  .card{
+    position:relative;width:100%;aspect-ratio:3/4;
+    transform-style:preserve-3d;
+  }
+  .page{
+    position:absolute;inset:0;border-radius:6px 18px 18px 6px;
+    background:var(--paper);padding:28px 24px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;
+    box-shadow:0 18px 40px rgba(0,0,0,.35);
+  }
+  .cover{
+    z-index:2;background:var(--pink);color:var(--paper);
+    transform-origin:left center;
+    transition:transform 1s cubic-bezier(.6,.05,.2,1);
+    backface-visibility:hidden;cursor:pointer;border:0;font:inherit;
+  }
+  .card.open .cover{transform:rotateY(-170deg)}
+  .cover h1{font-family:'Caprasimo',Georgia,serif;font-weight:400;font-size:clamp(2.2rem,11vw,3.2rem);line-height:1.05}
+  .cover p{margin-top:14px;font-weight:700}
+  .cover:focus-visible,.btn:focus-visible{outline:3px solid var(--yellow);outline-offset:4px}
+  .inside h2{font-family:'Caprasimo',Georgia,serif;font-weight:400;font-size:1.7rem;color:var(--pink)}
+  .inside p{margin:14px 0 22px;line-height:1.55;font-size:1.05rem;max-width:30ch}
+  .cake{font-size:3.4rem;line-height:1}
+  .btn{
+    background:var(--teal);color:#fff;border:0;border-radius:999px;
+    padding:12px 22px;font:700 1rem 'Nunito',sans-serif;cursor:pointer;
+  }
+  .sign{margin-top:18px;font-weight:700;color:var(--teal)}
+  @media (prefers-reduced-motion:reduce){.cover{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<main class="scene">
+  <div class="card" id="card">
+    <section class="page inside">
+      <div class="cake" id="cake">🎂</div>
+      <h2 id="title"></h2>
+      <p id="msg"></p>
+      <button class="btn" id="blow">Soprar as velas</button>
+      <div class="sign" id="from"></div>
+    </section>
+    <button class="page cover" id="cover" aria-label="Abrir a carta">
+      <h1 id="coverTitle"></h1>
+      <p>Toque para abrir 💌</p>
+    </button>
+  </div>
+</main>
+
+<script>
+  /* ====== EDITE AQUI ====== */
+  const NOME  = "Maria";
+  const MENSAGEM = "Que este novo ano traga muita saúde, risadas e todas as coisas boas que você merece. Obrigado por fazer parte da minha vida!";
+  const ASSINATURA = "Com carinho, João";
+  /* ======================== */
+
+  document.getElementById('coverTitle').textContent = `Feliz aniversário, ${NOME}!`;
+  document.getElementById('title').textContent = `Parabéns, ${NOME}!`;
+  document.getElementById('msg').textContent = MENSAGEM;
+  document.getElementById('from').textContent = ASSINATURA;
+
+  const card = document.getElementById('card');
+  document.getElementById('cover').addEventListener('click', () => {
+    card.classList.add('open');
+    burst();
+  });
+
+  document.getElementById('blow').addEventListener('click', () => {
+    document.getElementById('cake').textContent = '🎉';
+    burst(); burst();
+  });
+
+  /* confete */
+  const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+  let parts = [], raf = null;
+  const colors = ['#ff5d8f','#ffd23f','#1b998b','#fff8f0','#7b5ea7'];
+  function resize(){ cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener('resize', resize); resize();
+
+  function burst(){
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    for (let i = 0; i < 90; i++){
+      parts.push({
+        x: innerWidth/2, y: innerHeight/2,
+        vx: (Math.random()-.5)*14, vy: Math.random()*-13-2,
+        s: Math.random()*7+4, r: Math.random()*6,
+        c: colors[Math.floor(Math.random()*colors.length)], life: 140
+      });
+    }
+    if (!raf) raf = requestAnimationFrame(tick);
+  }
+  function tick(){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    parts = parts.filter(p => p.life-- > 0);
+    for (const p of parts){
+      p.vy += .35; p.x += p.vx; p.y += p.vy; p.r += .2;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+      ctx.fillStyle = p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);
+      ctx.restore();
+    }
+    raf = parts.length ? requestAnimationFrame(tick) : null;
+  }
+</script>
+</body>
+</html>
